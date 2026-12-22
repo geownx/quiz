@@ -2,7 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="/tools/theme.js?v=2026112607"></script>
+<link rel="preconnect" href="https://acpeizbniyvbohkgaazz.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script src="/tools/theme.js?v=2026122101"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>홈 · 문제지메이커</title>
 <meta name="description" content="문제지메이커: 사진으로 문제지 만들기, 공부 체크리스트, 공부 타이머, 급식·시간표까지 한곳에서.">
@@ -12,7 +14,7 @@
 <meta property="og:title" content="문제지메이커">
 <meta property="og:description" content="사진으로 문제지 만들기, 체크리스트, 공부 타이머, 급식·시간표까지 한곳에서.">
 <meta property="og:url" content="https://quizmaker.pro/tools/">
-<meta property="og:image" content="https://quizmaker.pro/og.png?v=2026112607">
+<meta property="og:image" content="https://quizmaker.pro/og.png?v=2026122101">
 <link rel="manifest" href="/tools/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="/tools/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/tools/icons/apple-touch-icon.png">
@@ -20,8 +22,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="문제지메이커">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/tools/common.css?v=2026112607">
-<link rel="stylesheet" href="/tools/nav.css?v=2026112607">
+<link rel="stylesheet" href="/tools/common.css?v=2026122101">
+<link rel="stylesheet" href="/tools/nav.css?v=2026122101">
 <style>
 .hi{font-size:15px;color:var(--mute);font-weight:600;margin:0 0 4px}
 .hi b{color:var(--ink)}
@@ -74,20 +76,42 @@
 .wk1 em{font-style:normal;font-size:12px;font-weight:700}
 .wk1 u{margin-left:auto;text-decoration:none;color:var(--acc);font-weight:700;font-size:13px}
 .up{color:var(--ok)}.dn{color:var(--bad)}
-/* 배치: 폰·패드는 위아래, 컴퓨터는 좌우 */
+/* 바로가기 */
+.qk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.qk a{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-decoration:none;color:var(--ink);min-width:0}
+.qk a:hover{border-color:var(--acc)}
+.qk i{font-style:normal;font-size:20px;line-height:1}.qk b{font-size:14px}.qk small{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 이번 주 막대 */
+.wkc .th2{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}.wkc .th2 b{font-size:15px}.wkc .th2 span{font-size:12.5px;color:var(--mute);margin-left:auto}
+.wkb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:96px}
+.wkb div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;min-width:0}
+.wkb i{display:block;width:70%;max-width:26px;border-radius:6px 6px 3px 3px;background:var(--acc);opacity:.85;min-height:3px}
+.wkb div.td i{opacity:1;box-shadow:0 0 0 2px var(--acc2)}.wkb div.fu i{background:var(--line)}
+.wkb small{font-size:11px;color:var(--mute);font-weight:700}.wkb div.td small{color:var(--acc)}
+.wkb em{font-style:normal;font-size:10.5px;color:var(--ink2);font-weight:700;white-space:nowrap}
+/* 오늘 급식 */
+.mlc .th2{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.mlc .th2 b{font-size:15px}.mlc .th2 a{margin-left:auto;font-size:12.5px;font-weight:700;text-decoration:none}
+.mlc .ds{display:flex;flex-wrap:wrap;gap:5px}.mlc .ds span{font-size:13px;background:var(--soft);border-radius:8px;padding:4px 8px}
+.mlc .ds span.w{background:#ffe9ec;color:#c4243a;font-weight:700}body.dark .mlc .ds span.w{background:#3a1d24;color:#ff8b9b}
+.mlc h6{margin:8px 0 5px;font-size:12px;color:var(--acc)}
+.ddx.holi b{color:#d9443c}
+/* 배치: 폰은 위아래, 패드 · 컴퓨터는 좌우 */
 .hm>*{min-width:0}
-@media(min-width:1024px){.hm{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}.mk{padding:24px}.mk h2{font-size:23px}}
+.h-b>.card{margin-bottom:12px}
+@media(min-width:700px){.hm{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}.qk{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1024px){.hm{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}.mk{padding:24px}.mk h2{font-size:23px}.qk{grid-template-columns:repeat(6,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="/tools/nav.js?v=2026112607"></script>
-<script src="/tools/badges.js?v=2026112607"></script>
-<script src="/tools/common.js?v=2026112607"></script>
-<script src="/tools/checklist/data.js?v=2026112607"></script>
-<script src="/tools/school/school.js?v=2026112607"></script>
-<script src="/tools/timer/timer.js?v=2026112607"></script>
+<script src="/tools/nav.js?v=2026122101"></script>
+<script src="/tools/badges.js?v=2026122101"></script>
+<script src="/tools/common.js?v=2026122101"></script>
+<script src="/tools/checklist/data.js?v=2026122101"></script>
+<script src="/tools/school/school.js?v=2026122101"></script>
+<script src="/tools/timer/timer.js?v=2026122101"></script>
+<script src="/tools/quotes.js?v=2026122101"></script>
 <script>
 'use strict';
 const { $, $$, esc, toast, CL, SC, TM, LS } = QT;
@@ -105,14 +129,42 @@ function shell(me) {
         <div class="mk"><h2>사진 찍으면 바로 문제지</h2><p>교과서·필기 사진이나 PDF를 올리면 문제지, 풀기·채점, 플래시카드까지 만들어 줘요.</p>
           <div class="row"><a class="btn b1" href="/#/lib/cam">${CAM} 사진 찍기</a><a class="btn b2" href="/#/lib/file">파일 올리기</a></div></div>
         <div class="sec-t" style="margin-top:4px">이어서 하기</div>
-        <div class="rc" id="rc"><div class="rci"><small>불러오는 중…</small></div></div>
+        <div class="rc" id="rc">${'<div class="rci sk"><i class="skl" style="width:40%"></i><i class="skl"></i><i class="skl" style="width:70%"></i></div>'.repeat(3)}</div>
+        <div class="sec-t">바로가기</div>
+        <div class="qk">${[['✅', '할 일', '/tools/checklist/', '오늘 계획'], ['⏱️', '타이머', '/tools/timer/', '집중 시간 재기'], ['🏫', '학교생활', '/tools/school/', '급식 · 시간표'], ['📝', '과제', '/tools/school/?tab=hw', '수행평가 · 숙제'], ['📊', '성적', '/tools/school/?tab=grade', '내신 계산'], ['📚', '내 학습', '/#/lib', '만든 문제지']]
+          .map(([i, b, h, sm]) => `<a href="${h}"><i>${i}</i><b>${b}</b><small>${sm}</small></a>`).join('')}</div>
+        <div id="hQuote"></div>
       </div>
-      <div class="card today h-b"><div id="tdHead"></div><div id="tdList"></div><div id="tdSchool"></div><div id="tdWeek"></div></div>
+      <div class="h-b">
+        <div class="card today"><div id="tdHead"></div><div id="tdList"></div><div id="tdSchool"></div><div id="tdWeek"></div></div>
+        <div class="card wkc" id="hWeek"><div class="th2"><b>이번 주 공부</b></div><div class="wkb">${'<div><i class="skl" style="height:30%"></i><small>&nbsp;</small></div>'.repeat(7)}</div></div>
+        <div class="card mlc" id="hMeal" hidden></div>
+      </div>
     </div>
     <div id="inst"></div>
   </div>`;
   QT.installCard($('#inst'));
   QT.timerBanner($('#runbar'));
+  if (QT.quoteBoard) QT.quoteBoard($('#hQuote'));
+}
+/* 이번 주 요일별 공부 시간 막대 */
+function drawWeekBars() {
+  const box = $('#hWeek'); if (!box || !W.ses) return;
+  const t = QT.todayKey(), mon = SC.weekRange(t).mon, days = Array.from({ length: 7 }, (_, i) => QT.shiftKey(mon, i));
+  const sec = days.map(d => W.ses.filter(x => x.day === d).reduce((a, x) => a + (+x.seconds || 0), 0)), max = Math.max(1800, ...sec);
+  const short = s => s >= 3600 ? `${Math.round(s / 360) / 10}h` : s >= 60 ? `${Math.round(s / 60)}m` : '';
+  box.innerHTML = `<div class="th2"><b>이번 주 공부</b><span>합계 ${TM.dur(TM.sum(W.ses))}</span></div><div class="wkb">${days.map((d, i) => `<div class="${d === t ? 'td' : d > t ? 'fu' : ''}"><em>${short(sec[i])}</em><i style="height:${Math.max(3, sec[i] / max * 70)}%"></i><small>${'월화수목금토일'[i]}</small></div>`).join('')}</div>`;
+}
+/* 오늘 급식 (학교를 골랐을 때만) */
+async function drawMeal() {
+  const box = $('#hMeal'), p = SC.cache.get('profile'), t = QT.todayKey(); if (!box || !p || !p.school_code) return;
+  const w = SC.weekRange(t);
+  let list = [];
+  try { list = (await SC.meals(p, w.mon, QT.shiftKey(w.mon, 6)))[t] || []; } catch (e) { return; }
+  const mine = new Set(p.allergies || []), main = list.filter(m => m.type !== '조식');
+  if (!main.length) { box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = `<div class="th2"><b>🍱 오늘 급식</b><a href="/tools/school/">학교생활 →</a></div>${main.map(m => `${main.length > 1 ? `<h6>${esc(m.type)}</h6>` : ''}<div class="ds">${m.dishes.map(d => `<span class="${d.al.some(a => mine.has(a)) ? 'w' : ''}">${esc(d.name)}</span>`).join('')}</div>`).join('')}`;
 }
 
 /* ---------- 오늘 할 일 ---------- */
@@ -143,7 +195,7 @@ async function loadReport() {
   const t = QT.todayKey(), wk = SC.weekRange(t), pm = QT.shiftKey(wk.mon, -7);
   try { const [cur, prev] = await Promise.all([TM.sessions(wk.mon, t), TM.sessions(pm, QT.shiftKey(pm, (QT.parseKey(t).getDay() + 6) % 7))]); Object.assign(W, { ses: cur, prev }); }
   catch (e) { W.ses = []; W.prev = []; }
-  drawReport();
+  drawReport(); drawWeekBars();
 }
 
 /* ---------- 이어서 풀기 · 최근 학습 (문제지메이커) ---------- */
@@ -175,8 +227,9 @@ async function drawSchool() {
     SC.ddays().then(r => dd = r).catch(() => {}),
     p && p.school_code ? SC.schedule(p, t, QT.shiftKey(t, 200)).then(r => ex = SC.exams(r)).catch(() => {}) : null,
   ]);
-  const next = [...ex.filter(e => e.day >= t), ...dd.filter(d => d.day >= t)].sort((a, b) => a.day < b.day ? -1 : 1)[0];
-  box.innerHTML = (next ? `<div class="ddx"><div><b>${SC.dLabel(next.day)}</b><span>${esc(next.title)}</span></div>${(next.auto || /고사|시험|모의|수능|평가/.test(next.title)) ? '<button class="btn sm acc" id="exBtn">대비 문제지</button>' : ''}</div>` : '')
+  const up = [...ex.filter(e => e.day >= t), ...dd.filter(d => d.day >= t), ...(SC.holidayPref() ? SC.holidays(60) : [])].sort((a, b) => a.day < b.day ? -1 : 1);
+  const next = up.find(x => !x.holi), holi = up.find(x => x.holi && (!next || x.day < next.day));
+  box.innerHTML = (holi ? `<div class="ddx holi"><div><b>${SC.dLabel(holi.day)}</b><span>${esc(holi.title)}</span></div></div>` : '') + (next ? `<div class="ddx"><div><b>${SC.dLabel(next.day)}</b><span>${esc(next.title)}</span></div>${(next.auto || /고사|시험|모의|수능|평가/.test(next.title)) ? '<button class="btn sm acc" id="exBtn">대비 문제지</button>' : ''}</div>` : '')
     + hw.map(a => `<a class="ddx hwx" href="/tools/school/?tab=hw&hw=${esc(a.id)}"><div><b>${SC.dLabel(a.due)}</b><span>${a.subject ? `[${esc(a.subject)}] ` : ''}${esc(a.title)}</span></div><small>${esc(a.kind)}</small></a>`).join('');
   const b = $('#exBtn'); if (b) b.onclick = () => QT.examPicker(next.title);
 }
@@ -194,7 +247,8 @@ async function load() {
   H.subs = CL.cache.get('subjects', []); H.tasks = CL.cache.get('day_' + QT.todayKey(), []);
   shell(ctx.me); drawToday(); drawSchool();
   load(); loadRecent();
-  SC.profile().then(p => { if (p) drawSchool(); }).catch(() => {});
+  drawMeal();
+  SC.profile().then(p => { if (p) { drawSchool(); drawMeal(); } }).catch(() => {});
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
 })();
 </script>

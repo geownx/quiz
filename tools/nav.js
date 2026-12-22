@@ -361,3 +361,54 @@
   window.QTLOG = QTLOG;
   window.QTNAV = { render, IC, LOGO, isDark, applyTheme, userIcon: IC.user, installCard, setAccount, howModal, isStandalone, markInstalled, DEV };
 })();
+
+/* ===== 화면 확대 · 빠른 이동 · 스켈레톤 (메인 · 공부도구 공통) =====
+   1) 아이폰 · 아이패드: 입력칸을 누를 때 화면이 저절로 확대되고, 앱에서는 그대로 남는 문제
+      → 입력칸 글자를 16px 이상으로 · 아이폰 · 아이패드에서만 viewport에 maximum-scale=1
+        (iOS는 이 설정이 있어도 두 손가락 확대는 계속 돼요)
+   2) 다른 페이지로 갈 때: 링크에 손가락 · 마우스를 올리는 순간 다음 페이지를 미리 받아 둬요
+   3) .skl: 불러오는 동안 보이는 회색 뼈대(스켈레톤) */
+(function () {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) { const v = document.querySelector('meta[name=viewport]'); if (v && !/maximum-scale/.test(v.content)) v.content += ', maximum-scale=1'; }
+  const st = document.createElement('style');
+  st.textContent = `
+    html{touch-action:manipulation}
+    @media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}}
+    .skl{display:block;height:12px;border-radius:7px;background:linear-gradient(90deg,var(--soft,#eef0f5) 25%,var(--line,#e3e6ee) 37%,var(--soft,#eef0f5) 63%);background-size:400% 100%;animation:sklm 1.3s ease infinite}
+    .skl+.skl{margin-top:8px}.skl.t{height:20px;width:45%}.skl.b{height:52px;border-radius:12px}.skl.c{height:120px;border-radius:16px}
+    .skw{display:grid;gap:12px}.skr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+    .sk .skl+.skl{margin-top:7px}
+    @keyframes sklm{0%{background-position:100% 50%}100%{background-position:0 50%}}
+    @media (prefers-reduced-motion:reduce){.skl{animation:none}}`;
+  (document.head || document.documentElement).append(st);
+  /* 스켈레톤 모양: 'list'(목록) · 'cards'(카드) · 'page'(제목 + 카드) */
+  window.QTSKEL = (kind = 'page', n = 4) => {
+    const row = '<div class="skl b"></div>';
+    if (kind === 'list') return `<div class="skw" aria-busy="true" aria-label="불러오는 중">${row.repeat(n)}</div>`;
+    if (kind === 'cards') return `<div class="skr" aria-busy="true" aria-label="불러오는 중">${'<div class="skl c"></div>'.repeat(n)}</div>`;
+    return `<div class="skw" aria-busy="true" aria-label="불러오는 중" style="padding-top:6px"><div class="skl t"></div><div class="skl" style="width:65%"></div><div class="skr" style="margin-top:6px">${'<div class="skl c"></div>'.repeat(3)}</div>${row.repeat(n)}</div>`;
+  };
+  /* 다음 페이지 미리 받기 */
+  const done = new Set();
+  const pre = a => {
+    if (!a || !a.href || a.target === '_blank' || a.hasAttribute('download')) return;
+    let u; try { u = new URL(a.href, location.href); } catch (e) { return; }
+    if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search)) return;
+    const key = u.pathname + u.search; if (done.has(key) || done.size > 30) return; done.add(key);
+    const l = document.createElement('link'); l.rel = 'prefetch'; l.href = u.pathname + u.search; l.as = 'document'; document.head.append(l);
+  };
+  ['pointerover', 'touchstart', 'focusin'].forEach(ev => document.addEventListener(ev, e => { const a = e.target.closest && e.target.closest('a[href]'); if (a) pre(a); }, { passive: true, capture: true }));
+  // 크롬 · 엣지: 링크에 마우스를 올리면 다음 페이지를 미리 그려 둬요
+  try {
+    if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+      const r = document.createElement('script'); r.type = 'speculationrules';
+      r.textContent = JSON.stringify({ prerender: [{ where: { and: [{ href_matches: '/tools/*' }, { not: { selector_matches: '[target=_blank]' } }] }, eagerness: 'moderate' }],
+        prefetch: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }] });
+      document.head.append(r);
+    }
+  } catch (e) {}
+  // 첫 화면이 뜨고 나면, 자주 가는 공부도구 페이지를 조용히 받아 둬요
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 1500));
+  addEventListener('load', () => idle(() => ['/tools/', '/tools/checklist/', '/tools/timer/', '/tools/school/'].forEach(h => { const a = document.createElement('a'); a.href = h; pre(a); })));
+})();

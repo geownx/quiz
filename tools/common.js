@@ -103,7 +103,7 @@
   }
   async function boot(page) {
     const root = $('#app');
-    root.innerHTML = '<div class="loadingdot"><div class="spin"></div>불러오는 중…</div>';
+    root.innerHTML = (window.QTSKEL ? '<div class="wrap">' + QTSKEL('page') + '</div>' : '<div class="loadingdot"><div class="spin"></div>불러오는 중…</div>');
     let s;
     try { sb(); s = await session(); } catch (e) { renderHeader(page); gate(root, '⚠️', '불러오지 못했어요', esc(e.message)); return null; }
     if (!s) {
@@ -111,14 +111,25 @@
       gate(root, '🔐', '로그인이 필요해요', '문제지메이커 계정으로 로그인하면<br>기록이 계정에 저장돼서 폰·PC 어디서든 이어서 볼 수 있어요.', '문제지메이커로 로그인하기', goLogin);
       return null;
     }
-    let me = LS.get('qt_me_' + s.user.id, null) || {};
-    try { me = await fetchMe(s.access_token); LS.set('qt_me_' + s.user.id, { name: me.name, email: me.email, status: me.status, role: me.role }); }
-    catch (e) {
-      if (e.code === 'QM_AUTH') { renderHeader(page); gate(root, '🔐', '다시 로그인해 주세요', '로그인이 만료됐어요.', '문제지메이커로 로그인하기', goLogin); return null; }
-      // 인터넷이 끊겼을 때는 마지막으로 확인한 정보로 계속 써요
+    const cached = LS.get('qt_me_' + s.user.id, null);
+    let me = cached || {};
+    const refresh = () => fetchMe(s.access_token).then(m => { LS.set('qt_me_' + s.user.id, { name: m.name, email: m.email, status: m.status, role: m.role }); return m; });
+    if (cached && cached.status === 'approved') {
+      // 전에 확인한 회원이면 서버 답을 기다리지 않고 바로 화면을 그려요 (확인은 뒤에서)
+      refresh().then(m => { if (m.status !== 'approved') location.reload(); })
+        .catch(e => { if (e.code === 'QM_AUTH') { LS.del('qt_me_' + s.user.id); location.reload(); } });
+    } else {
+      try { me = await refresh(); }
+      catch (e) {
+        if (e.code === 'QM_AUTH') { renderHeader(page); gate(root, '🔐', '다시 로그인해 주세요', '로그인이 만료됐어요.', '문제지메이커로 로그인하기', goLogin); return null; }
+        // 인터넷이 끊겼을 때는 마지막으로 확인한 정보로 계속 써요
+      }
     }
-    if (window.QTBADGE) setTimeout(() => QTBADGE.check(sb(), s.user.id), 2500); // 새 배지 축하
-    if (window.QTLOG) { QTLOG.setUser({ id: s.user.id, name: me.name, email: me.email || s.user.email }); QTLOG.view({ hub: '공부도구 홈', checklist: '체크리스트', timer: '타이머', school: '학교생활' }[page] || page, location.search ? { q: location.search.slice(0, 80) } : null); }
+    // 미리 불러온(prerender) 화면은 실제로 열릴 때 기록하고 배지를 보여줘요
+    const shown = f => document.prerendering ? document.addEventListener('prerenderingchange', f, { once: true }) : f();
+    if (window.QTBADGE) shown(() => setTimeout(() => QTBADGE.check(sb(), s.user.id), 2500)); // 새 배지 축하
+    if (window.QTLOG) QTLOG.setUser({ id: s.user.id, name: me.name, email: me.email || s.user.email });
+    if (window.QTLOG) shown(() => { QTLOG.view({ hub: '공부도구 홈', checklist: '체크리스트', timer: '타이머', school: '학교생활' }[page] || page, location.search ? { q: location.search.slice(0, 80) } : null); });
     renderHeader(page, { name: me.name, email: me.email || s.user.email });
     if (me.status === 'pending' || me.status === 'blocked') {
       gate(root, me.status === 'pending' ? '⏳' : '🔒', me.status === 'pending' ? '가입 확인 중이에요' : '이용할 수 없는 계정이에요',
