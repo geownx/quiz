@@ -91,8 +91,11 @@
   const sortSubj = L => L.slice().sort((a, b) => grpIdx(a) - grpIdx(b) || String(a.name).localeCompare(String(b.name), 'ko', { numeric: true }));
   async function render(box, ctx, profile) {
     S.box = box;
+    // 내 학교급(프로필)을 먼저 따라요. 다른 학교급은 잠깐 보기만 하고 기억하지 않아요
+    const sk = profile && profile.school_kind;
+    S.own = sk === '중학교' ? 'mid' : sk ? 'high' : null;
     const saved = LS.get('qt_gr_level', null);
-    S.mid = saved ? saved === 'mid' : !!(profile && profile.school_kind === '중학교');
+    S.mid = S.own ? S.own === 'mid' : saved === 'mid';
     S.cfg = (profile && profile.settings) || (QT.SC && QT.SC.cache.get('profile') || {}).settings || {};
     box.innerHTML = (window.QTSKEL ? QTSKEL('list', 5) : '<div class="loadingdot"><div class="spin"></div>불러오는 중…</div>');
     try { S.list = await D.list(); } catch (e) {
@@ -127,7 +130,7 @@
       <div class="card"><div class="ch"><b>${S.term.replace('-', '학년 ')}학기 과목</b><div class="gact">${L.length ? '' : `<button class="btn sm" id="grPre">기본 과목 넣기</button>`}<button class="btn sm acc" id="grAdd">＋ 과목</button></div></div>
         <div id="grL">${L.length ? L.map(rowHTML).join('') : `<p class="empty2">${mid ? '과목이 없어요. [기본 과목 넣기]나 [＋ 과목]으로 넣어요' : '과목이 없어요. [기본 과목 넣기]나 [＋ 과목]으로 넣어요'}</p>`}</div></div>
       <p class="note">${cutNote()} ${mid ? '과목은 학교마다 배우는 학년이 달라서, 안 배우는 과목은 지우고 필요한 과목은 [＋ 과목]으로 더해요.' : '등급별 마지막 석차 = 수강자 수 × 누적 비율(1등급 10% · 2등급 34% · 3등급 66% · 4등급 90%)을 반올림한 값이에요. 동석차는 중간석차로 비교해요. 사회 · 과학 융합 선택, 체육 · 예술, 과학탐구실험, 교양은 성취도만 나와서 평균 등급에서 빠져요.'} 학교 기준이 다르면 [⚙ 성취도 기준]에서 바꿔요.</p>`;
-    $$('#grLv button', box).forEach(b => b.onclick = () => { S.mid = b.dataset.l === 'mid'; LS.set('qt_gr_level', b.dataset.l); draw(); autoSeed(); });
+    $$('#grLv button', box).forEach(b => b.onclick = () => { S.mid = b.dataset.l === 'mid'; if (!S.own) LS.set('qt_gr_level', b.dataset.l); draw(); autoSeed(); });
     $$('#grT button', box).forEach(b => b.onclick = () => { S.term = b.dataset.t; draw(); autoSeed(); });
     $('#grAdd', box).onclick = () => form(null);
     $('#grCut', box).onclick = cutModal;
@@ -178,6 +181,7 @@
   /* 빈 학기를 처음 열면 기본 과목을 알아서 넣어 둬요 (한 번만 · 지운 과목은 다시 안 넣어요) */
   async function autoSeed() {
     const k = `qt_gr_seed_${S.uid}_${S.mid ? 'm' : 'h'}_${S.term}`, lv = S.mid ? 'mid' : 'high';
+    if (S.own && S.own !== lv) return false; // 내 학교급이 아니면 [기본 과목 넣기]를 눌러야 넣어요
     if (mine().some(g => termKey(g) === S.term) || LS.get(k, false) || S.seeding) return false;
     LS.set(k, true); S.seeding = true;
     try { // 다른 기기에서 이미 넣었으면 다시 넣지 않아요

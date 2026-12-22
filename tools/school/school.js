@@ -115,12 +115,14 @@
     },
     /* 큰 기념일 D-day (크리스마스 · 새해 · 설날 · 추석) — 설정에서 켠 사람만 보여요
        settings.holidays: true(보기) / false(안 보기) / 없음(아직 안 물어봄) */
-    holidays(days = 100) {
+    /* have: 이미 있는 D-day · 시험. 같은 날 직접 넣은 게 있으면 기념일은 빼요 (크리스마스가 두 번 뜨지 않게) */
+    holidays(days = 100, have = []) {
       const t = todayKey(), end = shiftKey(t, days), y = +t.slice(0, 4), out = [];
+      const taken = new Set((have || []).map(x => x && x.day).filter(Boolean));
       const LUNAR = { 2027: [['02-07', '설날'], ['09-15', '추석']], 2028: [['01-27', '설날'], ['10-03', '추석']] };
       [y, y + 1].forEach(Y => {
         [['01-01', '새해 첫날 🎉'], ['12-25', '크리스마스 🎄']].concat((LUNAR[Y] || []).map(([d, n]) => [d, n + (n === '설날' ? ' 🧧' : ' 🌕')]))
-          .forEach(([d, n]) => { const k = `${Y}-${d}`; if (k >= t && k <= end) out.push({ id: 'h' + k, title: n, day: k, last: k, holi: true }); });
+          .forEach(([d, n]) => { const k = `${Y}-${d}`; if (k >= t && k <= end && !taken.has(k)) out.push({ id: 'h' + k, title: n, day: k, last: k, holi: true }); });
       });
       return out.sort((a, b) => a.day < b.day ? -1 : 1);
     },

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="preconnect" href="https://acpeizbniyvbohkgaazz.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<script src="/tools/theme.js?v=2026122101"></script>
+<script src="/tools/theme.js?v=2026122201"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>학교생활 · 문제지메이커</title>
 <meta name="description" content="우리 학교 급식, 우리 반 시간표, 학사일정과 시험 D-day를 한 화면에서.">
@@ -14,7 +14,7 @@
 <meta property="og:title" content="학교생활 · 문제지메이커">
 <meta property="og:description" content="급식, 시간표, 학사일정과 시험 D-day를 한 화면에서.">
 <meta property="og:url" content="https://quizmaker.pro/tools/school/">
-<meta property="og:image" content="https://quizmaker.pro/og.png?v=2026122101">
+<meta property="og:image" content="https://quizmaker.pro/og.png?v=2026122201">
 <link rel="manifest" href="/tools/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="/tools/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/tools/icons/apple-touch-icon.png">
@@ -22,8 +22,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="공부도구">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/tools/common.css?v=2026122101">
-<link rel="stylesheet" href="/tools/nav.css?v=2026122101">
+<link rel="stylesheet" href="/tools/common.css?v=2026122201">
+<link rel="stylesheet" href="/tools/nav.css?v=2026122201">
 <style>
 .pbar{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px}
 .pbar .pi{width:38px;height:38px;border-radius:12px;background:var(--acc2);display:grid;place-items:center;font-size:19px;flex:0 0 auto}
@@ -221,13 +221,13 @@ body.dark .a-A,body.dark .a-B,body.dark .a-C,body.dark .a-D,body.dark .a-E{filte
 <body>
 <main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="/tools/nav.js?v=2026122101"></script>
-<script src="/tools/badges.js?v=2026122101"></script>
-<script src="/tools/common.js?v=2026122101"></script>
-<script src="/tools/checklist/data.js?v=2026122101"></script>
-<script src="/tools/school/school.js?v=2026122101"></script>
-<script src="/tools/school/hw.js?v=2026122101"></script>
-<script src="/tools/school/grade.js?v=2026122101"></script>
+<script src="/tools/nav.js?v=2026122201"></script>
+<script src="/tools/badges.js?v=2026122201"></script>
+<script src="/tools/common.js?v=2026122201"></script>
+<script src="/tools/checklist/data.js?v=2026122201"></script>
+<script src="/tools/school/school.js?v=2026122201"></script>
+<script src="/tools/school/hw.js?v=2026122201"></script>
+<script src="/tools/school/grade.js?v=2026122201"></script>
 <script>
 'use strict';
 const { $, $$, esc, toast, modal, SC, CL, LS } = QT;
@@ -330,7 +330,7 @@ function drawDay() {
 }
 function drawDD() {
   const t = QT.todayKey(), hp = SC.holidayPref();
-  const all = [...V.exams.filter(e => e.last >= t).map(e => ({ ...e })), ...V.ddays.map(d => ({ ...d })), ...(hp ? SC.holidays() : [])].filter(x => (x.last || x.day) >= t).sort((a, b) => a.day < b.day ? -1 : 1);
+  const all = [...V.exams.filter(e => e.last >= t).map(e => ({ ...e })), ...V.ddays.map(d => ({ ...d })), ...(hp ? SC.holidays(100, [...V.exams, ...V.ddays]) : [])].filter(x => (x.last || x.day) >= t).sort((a, b) => a.day < b.day ? -1 : 1);
   const ask = hp === null && SC.holidays().length ? `<div class="dc hq"><span>🎄 크리스마스 · 새해 같은 큰 날도 D-day로 띄울까요?</span><div class="hqb"><button data-hp="1">띄우기</button><button data-hp="0">괜찮아요</button></div></div>` : '';
   $('#dd').innerHTML = ask + all.map(x => { const n = Math.round((QT.parseKey(x.day) - QT.parseKey(t)) / 86400e3);
     return `<div class="dc ${x.auto ? 'auto' : ''} ${x.holi ? 'holi' : ''} ${n <= 7 && !x.holi ? 'soon' : ''}">${x.auto ? '' : `<button class="x" data-del="${x.id}" aria-label="${x.holi ? '기념일 D-day 끄기' : '삭제'}">✕</button>`}<b>${n < 0 && x.last >= t ? '진행 중' : SC.dLabel(x.day)}</b><span>${esc(x.title)}</span><small>${x.day.slice(5).replace('-', '/')}${x.auto ? ' · 학교 일정' : x.holi ? ' · 기념일' : ''}</small>${x.auto || /고사|시험|모의|수능|평가/.test(x.title) ? `<button class="exq" data-ex="${esc(x.title)}">📝 대비 문제지</button>` : ''}</div>`; }).join('')
