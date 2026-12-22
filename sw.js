@@ -1,7 +1,7 @@
 /* 문제지메이커 서비스 워커 (사이트 전체)
    - 컴퓨터 · 폰에 앱으로 설치할 수 있게 하고, 인터넷이 잠깐 끊겨도 화면이 뜨게 해요.
    - 파일을 고치면 아래 VERSION 숫자를 올려 주세요. */
-const VERSION = 'qm-v9';
+const VERSION = 'qm-v10';
 const SHELL = ['/', '/tools/', '/tools/common.css', '/tools/nav.css', '/tools/nav.js', '/tools/common.js', '/tools/checklist/', '/tools/checklist/data.js',
   '/tools/quotes.js', '/tools/school/', '/tools/school/school.js', '/tools/timer/', '/tools/timer/timer.js', '/tools/sound.js', '/tools/theme.js', '/tools/badges.js', '/tools/school/hw.js', '/tools/school/grade.js', '/tools/manifest.webmanifest', '/tools/icons/icon-192.png', '/favicon.svg'];
 self.addEventListener('install', e => {

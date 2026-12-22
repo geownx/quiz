@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="preconnect" href="https://acpeizbniyvbohkgaazz.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<script src="/tools/theme.js?v=2026122101"></script>
+<script src="/tools/theme.js?v=2026122201"></script>
 <!-- ▼ 검색엔진 확인 태그: 구글 · 네이버에서 받은 <meta ...> 줄을 바로 아래에 붙여 넣으세요 ▼ -->
 
 <!-- ▲ 검색엔진 확인 태그 끝 ▲ -->
@@ -17,13 +17,13 @@
 <meta property="og:title" content="문제지메이커 · 공부한 자료를 올리면 시험지가 나와요">
 <meta property="og:description" content="사진·PDF를 올리면 문제지, 풀기·채점, 오답 노트, 플래시카드, 요약 노트, 마인드맵까지.">
 <meta property="og:url" content="https://quizmaker.pro/">
-<meta property="og:image" content="https://quizmaker.pro/og.png?v=2026122101">
+<meta property="og:image" content="https://quizmaker.pro/og.png?v=2026122201">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="문제지메이커 — 공부한 자료를 올리면 시험지가 나와요">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://quizmaker.pro/og.png?v=2026122101">
+<meta name="twitter:image" content="https://quizmaker.pro/og.png?v=2026122201">
 <meta name="apple-mobile-web-app-title" content="문제지메이커">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -37,7 +37,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<link rel="stylesheet" href="/tools/nav.css?v=2026122101">
+<link rel="stylesheet" href="/tools/nav.css?v=2026122201">
 <style>
 :root{
   --ink:#1f2a44; --ink2:#46506a; --mute:#7a8296; --line:#e3e1db; --bg:#f6f4ef; --card:#fff; --soft:#f1efea; --soft2:#ebe8e1; --sel:#eef0f5; --okbg:#eef6f1; --line2:#cfcac0;
@@ -678,6 +678,9 @@ body.dark .ok2.flash{background:#2a2340}body.dark .ok2.note{background:#17283d}b
 .ntc.done span{flex:1;min-width:0;font-size:13.5px}
 /* AI에게 질문 */
 .ask .box{max-width:620px}
+.askh{display:flex;align-items:center;gap:8px}.askh h3{flex:1;margin:0}
+.askx{flex:0 0 auto;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:15px;cursor:pointer;display:grid;place-items:center}
+.askx:hover{background:var(--soft)}
 .askl{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;margin:12px 0;padding:2px}
 .askq{align-self:flex-end;max-width:85%;background:var(--acc);color:#fff;border-radius:16px 16px 4px 16px;padding:9px 13px;font-size:14.5px;line-height:1.55;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
 .aska{align-self:flex-start;max-width:92%;background:var(--soft);border-radius:16px 16px 16px 4px;padding:10px 14px;font-size:14.5px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
@@ -1108,8 +1111,8 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="navbar" id="navbar" style="display:none"><div class="in" id="navin"></div></div>
 <div id="pageRender"></div>
 <div id="printRoot"></div>
-<script src="/tools/nav.js?v=2026122101"></script>
-<script src="/tools/badges.js?v=2026122101"></script>
+<script src="/tools/nav.js?v=2026122201"></script>
+<script src="/tools/badges.js?v=2026122201"></script>
 <script>
 'use strict';
 /* ★★★★★ 설치할 때 이 두 줄만 바꾸세요 (설치 안내서 참고) ★★★★★ */
@@ -1766,9 +1769,12 @@ function barCard(title, items, fmtV) {
 function modal(html, cls) {
   const m = document.createElement('div'); m.className = 'modal' + (cls ? ' ' + cls : '');
   m.innerHTML = `<div class="box">${html}</div>`;
+  m.dataset.esc = '1';
   m.onclick = e => { if (e.target === m || e.target.closest('[data-close]')) m.remove(); };
   document.body.append(m); return m;
 }
+// Esc 키로 맨 위 창 닫기
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || e.isComposing) return; const ms = document.querySelectorAll('.modal[data-esc]'); if (ms.length) { ms[ms.length - 1].remove(); e.preventDefault(); } });
 function alertBox(title, html, btnLabel, btnFn) {
   const m = modal(`<h3>${esc(title)}</h3><p style="line-height:1.6;font-size:14.5px">${html}</p><div class="row" style="margin-top:14px">${btnLabel ? `<button class="btn" id="abX" style="flex:1">${esc(btnLabel)}</button>` : ''}<button class="btn pri" data-close style="flex:1">확인</button></div>`);
   if (btnLabel) $('#abX', m).onclick = () => { m.remove(); btnFn(); };
@@ -2362,15 +2368,23 @@ async function noticeSave(itemId, n, use, after) {
 }
 
 /* ---------- AI에게 질문 ---------- */
+const ASKH = new Map(); // 창을 닫았다 다시 열어도 같은 문제 · 학습의 대화가 남아 있게
 function askAI(o) {
-  const q = o.q || null, hist = [];
+  const q = o.q || null, hk = (o.outputId || o.itemId || '') + ':' + (o.qid || '');
+  if (!ASKH.has(hk)) ASKH.set(hk, []);
+  const hist = ASKH.get(hk);
   const ctx = q ? `<div class="askctx"><b>문제</b> ${esc(String(q.question || '').slice(0, 200))}${String(q.question || '').length > 200 ? '…' : ''}${o.mine ? `<br><b>내 답</b> ${esc(String(o.mine).slice(0, 100))}` : ''}</div>` : o.title ? `<div class="askctx"><b>학습</b> ${esc(o.title)} · 이 자료에서 모르는 내용을 물어보세요</div>` : '';
   const sugg = q ? ['이 문제 정답이 왜 이거예요?', o.mine ? '제 답은 왜 틀렸어요?' : '이 개념을 쉽게 설명해 주세요', '비슷한 예를 하나 들어 주세요'] : ['이 단원 핵심만 요약해 주세요', '헷갈리기 쉬운 개념을 알려 주세요', '외우는 요령이 있을까요?'];
-  const m = modal(`<h3>🤖 AI에게 질문</h3>${ctx}<div class="askl" id="askL"></div>
+  const m = modal(`<div class="askh"><h3>🤖 AI에게 질문</h3><button type="button" class="askx" data-close aria-label="닫기">✕</button></div>${ctx}<div class="askl" id="askL"></div>
     <div class="asks" id="askS">${sugg.map(t => `<button type="button">${esc(t)}</button>`).join('')}</div>
     <form class="askf" id="askF" style="margin-top:10px"><textarea id="askT" rows="2" maxlength="800" placeholder="모르는 내용을 물어보세요" enterkeyhint="send"></textarea><button class="btn pri" type="submit">보내기</button></form>
     <p class="note" style="margin-top:10px;font-size:12px">AI 답은 틀릴 수 있어요. 중요한 내용은 교과서와 선생님께 꼭 확인하세요.</p>`, 'ask');
   const L = $('#askL', m), T = $('#askT', m);
+  const ansHTML = a => fmt(a).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  if (hist.length) {
+    L.innerHTML = hist.map(h => `<div class="askq">${esc(h.q)}</div><div class="aska">${ansHTML(h.a)}</div>`).join('');
+    $('#askS', m).style.display = 'none'; renderMath(L); setTimeout(() => { L.scrollTop = L.scrollHeight; }, 0);
+  }
   let busy = false;
   const send = async text => {
     text = String(text || '').trim(); if (!text || busy) return;
@@ -3391,7 +3405,7 @@ function viewAdmin(tab, sub) {
   if (tab) AD.tab = tab;
   AD.sub = AD.tab === 'logs' ? (sub || null) : null;
   APP().innerHTML = `<div class="wrap">
-    <div class="adm-head"><div><span class="k">ADMIN</span><h2>관리자</h2><p class="sub">통계, 회원 · 코인 · 정액제, 학습 기록, 활동 기록, 공지, 운영 설정을 관리해요. <span class="adv">화면 버전 12.21-1</span></p></div></div>
+    <div class="adm-head"><div><span class="k">ADMIN</span><h2>관리자</h2><p class="sub">통계, 회원 · 코인 · 정액제, 학습 기록, 활동 기록, 공지, 운영 설정을 관리해요. <span class="adv">화면 버전 12.22-1</span></p></div></div>
     <div class="seg tabs" id="adTabs">${[['stats', '통계'], ['users', `회원 ${ME.pending ? `<i class="cnt">${ME.pending}</i>` : ''}`], ['reports', `오류 신고 ${ME.reports ? `<i class="cnt">${ME.reports}</i>` : ''}`], ['items', '학습 기록'], ['logs', '활동 기록'], ['notices', '공지'], ['settings', '설정']].map(([k, l]) => `<button data-t="${k}" class="${AD.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <div id="adBody" style="margin-top:16px">${SK('list', 3)}</div></div>`;
   $$('#adTabs button').forEach(b => b.onclick = () => go('#/admin/' + b.dataset.t));
