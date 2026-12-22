@@ -62,6 +62,11 @@
       cache.set('profile', r); ['meal', 'tt', 'sch'].forEach(k => Object.keys(localStorage).filter(x => x.startsWith(`qt_sc_${UID}_${k}`)).forEach(x => localStorage.removeItem(x)));
       return r;
     },
+    /* 학교생활 개인 설정 (성취도 기준 · 기념일 D-day 표시 등) — 학교를 안 골랐어도 저장돼요 */
+    async saveSettings(settings) {
+      const r = must(await sb().from('tools_profile').upsert({ user_id: UID, settings: settings || {}, updated_at: new Date().toISOString() }, { onConflict: 'user_id' }).select('*').single());
+      cache.set('profile', r); return r;
+    },
     /* ----- D-day ----- */
     async ddays() { const r = must(await sb().from('tools_ddays').select('id,title,day').gte('day', shiftKey(todayKey(), -1)).order('day')); cache.set('ddays', r); return r; },
     async addDday(title, day) { return must(await sb().from('tools_ddays').insert({ title: String(title).trim().slice(0, 30), day }).select('id,title,day').single()); },
@@ -108,6 +113,18 @@
       list.sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : 0);
       cache.set(key, list); return list;
     },
+    /* 큰 기념일 D-day (크리스마스 · 새해 · 설날 · 추석) — 설정에서 켠 사람만 보여요
+       settings.holidays: true(보기) / false(안 보기) / 없음(아직 안 물어봄) */
+    holidays(days = 100) {
+      const t = todayKey(), end = shiftKey(t, days), y = +t.slice(0, 4), out = [];
+      const LUNAR = { 2027: [['02-07', '설날'], ['09-15', '추석']], 2028: [['01-27', '설날'], ['10-03', '추석']] };
+      [y, y + 1].forEach(Y => {
+        [['01-01', '새해 첫날 🎉'], ['12-25', '크리스마스 🎄']].concat((LUNAR[Y] || []).map(([d, n]) => [d, n + (n === '설날' ? ' 🧧' : ' 🌕')]))
+          .forEach(([d, n]) => { const k = `${Y}-${d}`; if (k >= t && k <= end) out.push({ id: 'h' + k, title: n, day: k, last: k, holi: true }); });
+      });
+      return out.sort((a, b) => a.day < b.day ? -1 : 1);
+    },
+    holidayPref() { const p = cache.get('profile'); const v = p && p.settings ? p.settings.holidays : undefined; return v === true ? true : v === false ? false : null; },
     /* 학사일정에서 시험만 골라 D-day로 (여러 날이면 첫날) */
     exams(list) {
       const out = [];

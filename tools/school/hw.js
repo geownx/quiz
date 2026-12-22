@@ -59,7 +59,7 @@
   async function render(box, ctx) {
     S.box = box; UID = ctx.user.id;
     SUBS = (QT.CL && QT.CL.cache.get('subjects', [])) || [];
-    box.innerHTML = '<div class="loadingdot"><div class="spin"></div>불러오는 중…</div>';
+    box.innerHTML = (window.QTSKEL ? QTSKEL('list', 4) : '<div class="loadingdot"><div class="spin"></div>불러오는 중…</div>');
     try {
       const [list, subs] = await Promise.all([D.list(), QT.CL ? QT.CL.subjects().catch(() => SUBS) : SUBS]);
       S.list = list; SUBS = subs || SUBS;
@@ -96,12 +96,13 @@
       <button class="hck" data-ck aria-label="제출 체크">${a.done ? '✓' : ''}</button>
       <div class="hm"><div class="ht">${chip(a)}<span class="hk">${esc(a.kind)}</span>${(a.files || []).length ? `<span class="hf">📎${a.files.length}</span>` : ''}</div>
         <b>${esc(a.title)}</b><small>${a.due ? md(a.due) : ''}${a.weight ? ` · 반영 ${+a.weight}%` : ''}${a.score != null ? ` · ${+a.score}${a.points ? '/' + +a.points : ''}점` : ''}${a.prep ? ' · 준비물 있음' : ''}</small></div>
-      <span class="hd ${hot ? 'hot' : ''} ${a.done ? 'ok' : ''}">${a.done ? '제출' : dTxt(a)}</span></div>`;
+      <span class="hd ${hot ? 'hot' : ''} ${a.done ? 'ok' : ''}">${a.done ? '제출' : dTxt(a)}</span><button class="hdel" data-del aria-label="과제 삭제" title="삭제">🗑</button></div>`;
   }
   function bindRows(root) {
     $$('.hrow', root).forEach(el => {
       const a = S.list.find(x => x.id === el.dataset.id);
-      el.onclick = e => { if (e.target.closest('[data-ck]')) return; detail(a); };
+      el.onclick = e => { if (e.target.closest('[data-ck],[data-del]')) return; detail(a); };
+      $('[data-del]', el).onclick = () => askDelete(a);
       $('[data-ck]', el).onclick = async () => { try { Object.assign(a, await D.update(a.id, { done: !a.done, done_at: !a.done ? new Date().toISOString() : null })); toast(a.done ? '제출 완료! 👏' : '제출 취소했어요'); draw(); } catch (e) { toast(e.message); } };
     });
   }
@@ -145,8 +146,9 @@
         <label class="btn"><input type="file" accept="image/*,application/pdf" multiple hidden data-tag="자료">📎 자료 올리기</label></div>
       <div class="fth" id="fTh"></div>
       ${a ? `<div class="f2"><div><label class="lb">받은 점수</label><input type="number" id="fSc" inputmode="decimal" value="${v.score ?? ''}"></div><div><label class="lb">제출</label><label class="fck"><input type="checkbox" id="fDone" ${v.done ? 'checked' : ''}> 제출했어요</label></div></div>` : ''}
-      <div class="mbtns"><button class="btn" data-close>취소</button><button class="btn acc" id="fGo">${a ? '저장' : '추가'}</button></div></div>`);
+      <div class="mbtns">${a ? '<button class="btn danger" id="fDel" style="margin-right:auto">🗑 삭제</button>' : ''}<button class="btn" data-close>취소</button><button class="btn acc" id="fGo">${a ? '저장' : '추가'}</button></div></div>`);
     m.classList.add('hwm');
+    const fd = $('#fDel', m); if (fd) fd.onclick = () => askDelete(a, m);
     const thumbs = () => { $('#fTh', m).innerHTML = (v.files || []).map((f, i) => `<span class="ft"><b>${esc(f.tag || '자료')}</b>${esc(f.name)}<button type="button" data-rm="${i}">✕</button></span>`).join('') + pending.map((p, i) => `<span class="ft new"><b>${p.tag}</b>${esc(p.file.name)}<button type="button" data-rp="${i}">✕</button></span>`).join('');
       $$('[data-rm]', m).forEach(b => b.onclick = () => { const f = v.files.splice(+b.dataset.rm, 1)[0]; (v.drop = v.drop || []).push(f.path); thumbs(); });
       $$('[data-rp]', m).forEach(b => b.onclick = () => { pending.splice(+b.dataset.rp, 1); thumbs(); }); };
@@ -176,6 +178,11 @@
     };
   }
 
+  async function askDelete(a, m) {
+    if (!confirm(`"${a.title}" 과제를 지울까요?\n올린 사진도 같이 지워지고 되돌릴 수 없어요.`)) return;
+    try { await D.remove(a); S.list = S.list.filter(x => x.id !== a.id); if (m) m.remove(); toast('과제를 지웠어요'); draw(); } catch (e) { toast(e.message, 3500); }
+  }
+
   /* ---------- 자세히 ---------- */
   async function detail(a) {
     const s = sub(a);
@@ -186,12 +193,12 @@
       <div class="hph" id="hPh">${(a.files || []).length ? '<p class="sub">사진 불러오는 중…</p>' : '<p class="sub">아직 올린 사진이 없어요. [수정]에서 안내문을 찍어 두면 나중에 다시 볼 수 있어요.</p>'}</div>
       ${(a.files || []).length ? `<button class="btn acc hmk" id="hMk">📝 이 자료로 문제지 만들기</button>` : ''}
       ${a.item_id ? `<a class="btn hmk" href="/#/item/${esc(a.item_id)}">📚 만든 학습 보기${a.item_title ? ` · ${esc(a.item_title)}` : ''}</a>` : ''}
-      <div class="mbtns"><button class="btn danger" id="hDel">삭제</button><button class="btn" id="hEd">수정</button><button class="btn ${a.done ? '' : 'acc'}" id="hCk">${a.done ? '제출 취소' : '✓ 제출했어요'}</button></div>
+      <div class="mbtns"><button class="btn danger" id="hDel" style="margin-right:auto">🗑 삭제</button><button class="btn" id="hEd">수정</button><button class="btn ${a.done ? '' : 'acc'}" id="hCk">${a.done ? '제출 취소' : '✓ 제출했어요'}</button></div>
       <button class="xclose" data-close aria-label="닫기">✕</button></div>`);
     m.classList.add('hwm');
     $('#hEd', m).onclick = () => { m.remove(); form(a); };
     $('#hCk', m).onclick = async () => { try { Object.assign(a, await D.update(a.id, { done: !a.done, done_at: !a.done ? new Date().toISOString() : null })); m.remove(); toast(a.done ? '제출 완료! 👏' : '제출 취소했어요'); draw(); } catch (e) { toast(e.message); } };
-    $('#hDel', m).onclick = async () => { if (!confirm(`"${a.title}" 과제를 지울까요? 올린 사진도 같이 지워져요.`)) return; try { await D.remove(a); S.list = S.list.filter(x => x.id !== a.id); m.remove(); toast('지웠어요'); draw(); } catch (e) { toast(e.message); } };
+    $('#hDel', m).onclick = () => askDelete(a, m);
     const mk = $('#hMk', m); if (mk) mk.onclick = () => { location.href = '/#/lib/hw/' + a.id; };
     if ((a.files || []).length) {
       try {

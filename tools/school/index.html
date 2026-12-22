@@ -2,7 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="/tools/theme.js?v=2026112607"></script>
+<link rel="preconnect" href="https://acpeizbniyvbohkgaazz.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script src="/tools/theme.js?v=2026122101"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>학교생활 · 문제지메이커</title>
 <meta name="description" content="우리 학교 급식, 우리 반 시간표, 학사일정과 시험 D-day를 한 화면에서.">
@@ -12,7 +14,7 @@
 <meta property="og:title" content="학교생활 · 문제지메이커">
 <meta property="og:description" content="급식, 시간표, 학사일정과 시험 D-day를 한 화면에서.">
 <meta property="og:url" content="https://quizmaker.pro/tools/school/">
-<meta property="og:image" content="https://quizmaker.pro/og.png?v=2026112607">
+<meta property="og:image" content="https://quizmaker.pro/og.png?v=2026122101">
 <link rel="manifest" href="/tools/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="/tools/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/tools/icons/apple-touch-icon.png">
@@ -20,8 +22,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="공부도구">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/tools/common.css?v=2026112607">
-<link rel="stylesheet" href="/tools/nav.css?v=2026112607">
+<link rel="stylesheet" href="/tools/common.css?v=2026122101">
+<link rel="stylesheet" href="/tools/nav.css?v=2026122101">
 <style>
 .pbar{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px}
 .pbar .pi{width:38px;height:38px;border-radius:12px;background:var(--acc2);display:grid;place-items:center;font-size:19px;flex:0 0 auto}
@@ -38,6 +40,9 @@
 .dc.auto{background:var(--acc2)}
 .dc.soon b{color:var(--bad)}
 .dc .exq{display:block;margin-top:8px;border:0;background:var(--acc);color:#fff;border-radius:8px;padding:5px 8px;font-size:11.5px;font-weight:800;cursor:pointer;width:100%}
+.dc.holi{background:linear-gradient(135deg,#fff3f3,var(--card))}body.dark .dc.holi{background:linear-gradient(135deg,#2e2226,var(--card))}.dc.holi b{color:#d9443c}
+.dc.hq{min-width:210px;max-width:240px;background:var(--acc2);display:flex;flex-direction:column;gap:8px;justify-content:space-between}.dc.hq span{white-space:normal;font-size:13px;line-height:1.45}
+.hqb{display:flex;gap:6px}.hqb button{flex:1;border:0;border-radius:8px;padding:6px 4px;font-size:12.5px;font-weight:800;cursor:pointer;background:var(--card);color:var(--ink2)}.hqb button:first-child{background:var(--acc);color:#fff}
 .dc.add{display:grid;place-items:center;color:var(--mute);font-weight:700;font-size:14px;border-style:dashed;cursor:pointer;min-width:90px}
 .dc .x{position:absolute;top:4px;right:4px;border:0;background:none;color:var(--mute);font-size:13px;cursor:pointer;width:24px;height:24px;border-radius:6px}
 /* 날짜 */
@@ -140,6 +145,7 @@ body.dark .al button.on{background:#3a1d24;color:#ff8b9b}
 .hk{font-size:11px;font-weight:700;color:var(--ink2);background:var(--soft);border-radius:6px;padding:1px 7px}.hf{font-size:11px;color:var(--mute)}
 .hd{flex:0 0 auto;font-size:12.5px;font-weight:800;color:var(--acc);background:var(--acc2);border-radius:8px;padding:4px 8px;white-space:nowrap}
 .hd.hot{color:#fff;background:#e0445a}.hd.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.hdel{flex:0 0 auto;border:0;background:none;cursor:pointer;width:30px;height:30px;border-radius:8px;font-size:14px;opacity:.45}.hdel:hover{opacity:1;background:var(--soft)}
 .hdone-t{border:0;background:none;font-weight:800;font-size:14px;color:var(--ink2);cursor:pointer;padding:0;margin-bottom:8px}
 .modal.hwm .box,.modal.grm .box{max-width:560px;width:100%;max-height:92vh;overflow:auto}
 .hwf h3,.grf h3,.hwd h3{margin:0 0 6px;font-size:19px}.grf h3 small{font-size:13px;color:var(--mute);font-weight:600}
@@ -192,10 +198,14 @@ body.dark .a-A,body.dark .a-B,body.dark .a-C,body.dark .a-D,body.dark .a-E{filte
 .gmode{margin:16px 0 6px;display:flex;background:var(--soft2);border-radius:12px;padding:4px;gap:4px}
 .gmode button{flex:1;border:0;background:none;border-radius:9px;padding:9px 4px;font-size:13.5px;font-weight:700;color:var(--mute);cursor:pointer;white-space:nowrap}
 .gmode button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
-.gparts{display:grid;gap:6px;margin-top:8px}
-.gpart{display:grid;grid-template-columns:minmax(0,1.2fr) auto auto 28px;gap:6px;align-items:center}
-.gpart label{display:flex;align-items:center;gap:4px}.gpart label input{width:64px;text-align:center}.gpart .gw input{width:54px}
-.gpart span{color:var(--mute);font-size:13px}.gx{border:0;background:none;color:var(--mute);cursor:pointer}
+.gparts{display:grid;gap:8px;margin-top:8px}
+.gpart{border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:6px;background:var(--bg)}
+.gpn{display:flex;gap:6px;align-items:center}.gpn input{flex:1;min-width:0;background:var(--card)!important;font-weight:700}
+.gpv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.gpv label{display:flex;align-items:center;gap:4px;min-width:0}.gpv label>span{font-size:12px;color:var(--mute);font-weight:700;flex:0 0 auto}
+.gpv input{flex:1;min-width:0;width:auto!important;text-align:center;padding:9px 4px!important;background:var(--card)!important;font-variant-numeric:tabular-nums}
+.gx{border:0;background:none;color:var(--mute);cursor:pointer;width:32px;height:32px;flex:0 0 auto;border-radius:8px}.gx:hover{background:var(--soft)}
+.gcutf{display:flex;gap:6px;flex-wrap:wrap}.gcutf label{display:flex;align-items:center;gap:5px;flex:1 1 90px;min-width:0}.gcutf input{flex:1;min-width:0;text-align:center;padding:9px 4px}.gcutf em{font-style:normal;font-size:13px;color:var(--mute)}
 .gpb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .gmore{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:8px 12px}.gmore summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--ink2)}
 .gres{margin-top:14px}
@@ -205,19 +215,19 @@ body.dark .a-A,body.dark .a-B,body.dark .a-C,body.dark .a-D,body.dark .a-E{filte
 .gcut{font-size:12.5px;color:var(--ink2);margin:10px 0 0;line-height:1.7}.gcut b{color:var(--acc)}
 .gtg{margin-top:12px;border:1.5px dashed var(--acc);border-radius:12px;padding:10px 12px;display:grid;gap:6px;font-size:13.5px}
 .gtg>b{font-size:13.5px}.gtg div{display:flex;align-items:center;gap:8px}
-@media(max-width:699px){.gpart{grid-template-columns:minmax(0,1fr) auto 28px}.gpart .gw{grid-column:2}.gpart>label:first-of-type{grid-column:1/-1;order:3}}
+@media(max-width:380px){.gpv{grid-template-columns:1fr 1fr}.gpv .gw{grid-column:1/-1}}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="/tools/nav.js?v=2026112607"></script>
-<script src="/tools/badges.js?v=2026112607"></script>
-<script src="/tools/common.js?v=2026112607"></script>
-<script src="/tools/checklist/data.js?v=2026112607"></script>
-<script src="/tools/school/school.js?v=2026112607"></script>
-<script src="/tools/school/hw.js?v=2026112607"></script>
-<script src="/tools/school/grade.js?v=2026112607"></script>
+<script src="/tools/nav.js?v=2026122101"></script>
+<script src="/tools/badges.js?v=2026122101"></script>
+<script src="/tools/common.js?v=2026122101"></script>
+<script src="/tools/checklist/data.js?v=2026122101"></script>
+<script src="/tools/school/school.js?v=2026122101"></script>
+<script src="/tools/school/hw.js?v=2026122101"></script>
+<script src="/tools/school/grade.js?v=2026122101"></script>
 <script>
 'use strict';
 const { $, $$, esc, toast, modal, SC, CL, LS } = QT;
@@ -319,21 +329,30 @@ function drawDay() {
   const r = $('#dR'); r.className = today ? 'rel' : ''; r.textContent = today ? '오늘' : (pd.rel ? pd.rel + ' · ' : '') + '오늘로 이동';
 }
 function drawDD() {
-  const t = QT.todayKey();
-  const all = [...V.exams.filter(e => e.last >= t).map(e => ({ ...e })), ...V.ddays.map(d => ({ ...d }))].filter(x => (x.last || x.day) >= t).sort((a, b) => a.day < b.day ? -1 : 1);
-  $('#dd').innerHTML = all.map(x => { const n = Math.round((QT.parseKey(x.day) - QT.parseKey(t)) / 86400e3);
-    return `<div class="dc ${x.auto ? 'auto' : ''} ${n <= 7 ? 'soon' : ''}">${x.auto ? '' : `<button class="x" data-del="${x.id}" aria-label="삭제">✕</button>`}<b>${n < 0 && x.last >= t ? '진행 중' : SC.dLabel(x.day)}</b><span>${esc(x.title)}</span><small>${x.day.slice(5).replace('-', '/')}${x.auto ? ' · 학교 일정' : ''}</small>${x.auto || /고사|시험|모의|수능|평가/.test(x.title) ? `<button class="exq" data-ex="${esc(x.title)}">📝 대비 문제지</button>` : ''}</div>`; }).join('')
+  const t = QT.todayKey(), hp = SC.holidayPref();
+  const all = [...V.exams.filter(e => e.last >= t).map(e => ({ ...e })), ...V.ddays.map(d => ({ ...d })), ...(hp ? SC.holidays() : [])].filter(x => (x.last || x.day) >= t).sort((a, b) => a.day < b.day ? -1 : 1);
+  const ask = hp === null && SC.holidays().length ? `<div class="dc hq"><span>🎄 크리스마스 · 새해 같은 큰 날도 D-day로 띄울까요?</span><div class="hqb"><button data-hp="1">띄우기</button><button data-hp="0">괜찮아요</button></div></div>` : '';
+  $('#dd').innerHTML = ask + all.map(x => { const n = Math.round((QT.parseKey(x.day) - QT.parseKey(t)) / 86400e3);
+    return `<div class="dc ${x.auto ? 'auto' : ''} ${x.holi ? 'holi' : ''} ${n <= 7 && !x.holi ? 'soon' : ''}">${x.auto ? '' : `<button class="x" data-del="${x.id}" aria-label="${x.holi ? '기념일 D-day 끄기' : '삭제'}">✕</button>`}<b>${n < 0 && x.last >= t ? '진행 중' : SC.dLabel(x.day)}</b><span>${esc(x.title)}</span><small>${x.day.slice(5).replace('-', '/')}${x.auto ? ' · 학교 일정' : x.holi ? ' · 기념일' : ''}</small>${x.auto || /고사|시험|모의|수능|평가/.test(x.title) ? `<button class="exq" data-ex="${esc(x.title)}">📝 대비 문제지</button>` : ''}</div>`; }).join('')
     + `<button class="dc add" id="ddAdd">＋ D-day</button>`;
   $('#ddAdd').onclick = addDday;
   $$('#dd [data-ex]').forEach(b => b.onclick = () => QT.examPicker(b.dataset.ex));
-  $$('#dd [data-del]').forEach(b => b.onclick = async () => { if (!confirm('이 D-day를 지울까요?')) return; try { await SC.deleteDday(b.dataset.del); V.ddays = V.ddays.filter(d => d.id !== b.dataset.del); drawDD(); } catch (e) { toast(SC.errMsg(e), 3500); } });
+  $$('#dd [data-hp]').forEach(b => b.onclick = () => setHoli(b.dataset.hp === '1'));
+  $$('#dd [data-del]').forEach(b => b.onclick = async () => { if (b.dataset.del[0] === 'h') { if (confirm('크리스마스 · 새해 같은 기념일 D-day를 모두 숨길까요?\nD-day 추가 화면에서 다시 켤 수 있어요.')) setHoli(false); return; } if (!confirm('이 D-day를 지울까요?')) return; try { await SC.deleteDday(b.dataset.del); V.ddays = V.ddays.filter(d => d.id !== b.dataset.del); drawDD(); } catch (e) { toast(SC.errMsg(e), 3500); } });
+}
+async function setHoli(on) {
+  const p = SC.cache.get('profile') || {};
+  try { V.p = await SC.saveSettings(Object.assign({}, p.settings || {}, { holidays: on })); toast(on ? '기념일 D-day를 띄워요' : '기념일 D-day는 숨겨요'); drawDD(); }
+  catch (e) { toast(SC.errMsg(e), 3500); }
 }
 function addDday() {
   const m = modal(`<h3>D-day 추가</h3><p class="sub" style="margin:4px 0 0">수능, 모의고사, 수행평가, 대회 같은 날짜를 넣어 두세요. 학교 시험은 학사일정에서 자동으로 나와요.</p>
     <label class="lb">이름</label><input type="text" id="ddT" maxlength="30" placeholder="예: 수능, 11월 모의고사">
     <div class="pick" id="ddQ" style="margin-top:8px"><button type="button" data-t="수능">수능</button><button type="button" data-t="모의고사">모의고사</button><button type="button" data-t="수행평가">수행평가</button></div>
     <label class="lb">날짜</label><input type="date" id="ddD" value="${QT.shiftKey(QT.todayKey(), 7)}" min="${QT.todayKey()}" style="width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px;font-size:15px">
-    <button class="btn acc" id="ddS" style="width:100%;margin-top:18px">추가</button>`);
+    <label class="fck" style="margin-top:6px"><input type="checkbox" id="ddH" ${SC.holidayPref() ? 'checked' : ''}> 크리스마스 · 새해 · 설날 · 추석도 D-day로 보기</label>
+    <button class="btn acc" id="ddS" style="width:100%;margin-top:12px">추가</button>`);
+  $('#ddH', m).onchange = e => setHoli(e.target.checked);
   $$('#ddQ [data-t]', m).forEach(b => b.onclick = () => { $('#ddT', m).value = b.dataset.t; });
   $('#ddS', m).onclick = async () => {
     const t = $('#ddT', m).value.trim(), d = $('#ddD', m).value;
@@ -418,7 +437,7 @@ async function main() {
   QT.registerSW();
   const ctx = await QT.boot('school'); if (!ctx) return;
   SC.init(ctx.user.id); CL.init(ctx.user.id); V.subs = CL.cache.get('subjects', []);
-  $('#app').innerHTML = '<div class="wrap"><h1>🏫 학교생활</h1><div class="sctabs" id="scT"><button data-t="today">🏫 오늘</button><button data-t="hw">📝 과제</button><button data-t="grade">📊 성적</button></div><div id="body"><div class="loadingdot"><div class="spin"></div>불러오는 중…</div></div></div>';
+  $('#app').innerHTML = '<div class="wrap"><h1>🏫 학교생활</h1><div class="sctabs" id="scT"><button data-t="today">🏫 오늘</button><button data-t="hw">📝 과제</button><button data-t="grade">📊 성적</button></div><div id="body">' + (window.QTSKEL ? QTSKEL('page') : '') + '</div></div>';
   V.ctx = ctx;
   const T0 = new URLSearchParams(location.search).get('tab'); V.tab = ['hw', 'grade'].includes(T0) ? T0 : 'today';
   const markTab = () => $$('#scT button').forEach(b => b.classList.toggle('on', b.dataset.t === V.tab));
@@ -426,7 +445,7 @@ async function main() {
     markTab();
     if (V.tab === 'hw') return QT.HW.render($('#body'), ctx);
     if (V.tab === 'grade') return QT.GR.render($('#body'), ctx, V.p);
-    if (V.p) main(); else $('#body').innerHTML = '<div class="loadingdot"><div class="spin"></div>불러오는 중…</div>';
+    if (V.p) main(); else $('#body').innerHTML = (window.QTSKEL ? QTSKEL('page') : '<div class="loadingdot"><div class="spin"></div>불러오는 중…</div>');
   };
   $$('#scT button').forEach(b => b.onclick = () => { if (V.tab === b.dataset.t) return; V.tab = b.dataset.t; const u = new URL(location.href); if (V.tab === 'today') u.searchParams.delete('tab'); else u.searchParams.set('tab', V.tab); u.searchParams.delete('hw'); history.replaceState(null, '', u); V.show(); });
   V.p = SC.cache.get('profile');
