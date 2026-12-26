@@ -200,8 +200,8 @@
     v.parts.forEach(p => { if (p.n === '중간고사') p.n = '1차 정기고사'; else if (p.n === '기말고사') p.n = '2차 정기고사'; });
     let mode = g && (g.rank || g.students || g.grade || g.ach) && !fromParts(g.parts).wDone ? 'card' : (LS.get('qt_gr_mode', 'score'));
     const m = modal(`<div class="grf"><h3>${g ? '과목 수정' : '과목 추가'} <small>${S.term.replace('-', '학년 ')}학기</small></h3>
-      <div class="f2"><div style="flex:2"><label class="lb">과목</label><input type="text" id="gN" list="gNames" maxlength="40" placeholder="예: 공통수학1, 한문, 정보" value="${esc(v.name)}"><datalist id="gNames">${(S.mid ? MID : NAMES).map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
-        ${S.mid ? '' : `<div><label class="lb">학점</label><input type="number" id="gC" inputmode="decimal" step="0.5" min="0" max="10" placeholder="편제표 보고" value="${v.credits ?? ''}"></div>`}</div>
+      <div class="f2 gnc2"><div><label class="lb">과목</label><input type="text" id="gN" list="gNames" maxlength="40" placeholder="예: 공통수학1" value="${esc(v.name)}"><datalist id="gNames">${(S.mid ? MID : NAMES).map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
+        ${S.mid ? '' : `<div><label class="lb">학점</label><input type="number" id="gC" inputmode="decimal" step="0.5" min="0" max="10" placeholder="예: 4" value="${v.credits ?? ''}"></div>`}</div>
       <div class="f2"><div><label class="lb">교과(군)</label><select id="gG">${(GRP().includes(v.grp) ? GRP() : GRP().concat(v.grp ? [v.grp] : [])).map(x => `<option ${x === v.grp ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
         <div><label class="lb">평가 방식</label><select id="gK">${Object.entries(KIND).filter(([k]) => !S.mid || k !== 'rank').map(([k, l]) => `<option value="${k}" ${k === v.kind ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
       <div class="gmode"><button data-m="score" class="${mode === 'score' ? 'on' : ''}">📝 점수로 계산</button><button data-m="card" class="${mode === 'card' ? 'on' : ''}">📄 성적표 보고 입력</button></div>
@@ -211,9 +211,13 @@
     m.classList.add('grm');
     const body = $('#gBody', m);
     const num = x => x === '' || x == null || isNaN(+x) ? null : +x;
+    const hwOf = () => S.hw.filter(a => a.score != null && a.points && ((a.subject || '').replace(/\s/g, '') && (v.name || '').replace(/\s/g, '').includes((a.subject || '').replace(/\s/g, '').slice(0, 2))));
+    const bodyKey = () => v.kind + '|' + hwOf().map(a => a.id).join();
+    let drawn = '', grpSet = false, kindSet = false;
     function drawBody() {
+      drawn = bodyKey();
       if (mode === 'score') {
-        const hw = S.hw.filter(a => a.score != null && a.points && ((a.subject || '').replace(/\s/g, '') && (v.name || '').replace(/\s/g, '').includes((a.subject || '').replace(/\s/g, '').slice(0, 2))));
+        const hw = hwOf();
         body.innerHTML = `<p class="sub">시험 · 수행 점수와 반영 비율을 넣으면 원점수와 성취도가 나와요. 아직 안 본 시험은 비워 두면 목표 점수를 계산해 줘요.</p>
           <div class="gparts">${v.parts.map((p, i) => `<div class="gpart" data-i="${i}"><div class="gpn"><input type="text" data-k="n" value="${esc(p.n)}" maxlength="40" placeholder="평가 이름 (예: 수행평가 · 독서 보고서)" aria-label="평가 이름"><button type="button" class="gx" data-x="${i}" aria-label="빼기">✕</button></div>
             <div class="gpv"><label><span>점수</span><input type="number" data-k="s" inputmode="decimal" step="any" value="${p.s ?? ''}" placeholder="-"></label><label><span>만점</span><input type="number" data-k="m" inputmode="decimal" step="any" value="${p.m ?? 100}"></label><label class="gw"><span>반영</span><input type="number" data-k="w" inputmode="decimal" step="any" value="${p.w ?? ''}"><span>%</span></label></div></div>`).join('')}</div>
@@ -238,7 +242,7 @@
       bindRank(); calc();
     }
     function rankInputs(withGrade) {
-      return `<div class="f3"><div><label class="lb">석차</label><input type="number" id="gRk" inputmode="numeric" value="${v.rank ?? ''}"></div><div><label class="lb">동석차 인원</label><input type="number" id="gTi" inputmode="numeric" placeholder="없으면 비움" value="${v.ties ?? ''}"></div><div><label class="lb">수강자 수</label><input type="number" id="gSt" inputmode="numeric" value="${v.students ?? ''}"></div></div>
+      return `<div class="f3"><div><label class="lb">석차</label><input type="number" id="gRk" inputmode="numeric" value="${v.rank ?? ''}"></div><div><label class="lb">동석차 인원</label><input type="number" id="gTi" inputmode="numeric" placeholder="-" value="${v.ties ?? ''}"></div><div><label class="lb">수강자 수</label><input type="number" id="gSt" inputmode="numeric" value="${v.students ?? ''}"></div></div>
         ${withGrade ? `<div class="f3"><div><label class="lb">석차등급 (성적표)</label><select id="gGr"><option value="">자동</option>${[1, 2, 3, 4, 5].map(x => `<option value="${x}" ${+v.grade === x ? 'selected' : ''}>${x}등급</option>`).join('')}</select></div></div>` : ''}`;
     }
     function bindRank() {
@@ -269,8 +273,18 @@
       v._raw = raw;
     }
     $$('.gmode button', m).forEach(b => b.onclick = () => { mode = b.dataset.m; LS.set('qt_gr_mode', mode); $$('.gmode button', m).forEach(x => x.classList.toggle('on', x === b)); drawBody(); });
-    $('#gN', m).onchange = () => { const nm = $('#gN', m).value.trim(); if (!g && nm) { const q = guess(nm, S.mid); v.grp = q.grp; v.kind = q.kind; $('#gG', m).value = q.grp; $('#gK', m).value = q.kind; drawBody(); } v.name = nm; drawBody(); };
-    $('#gK', m).onchange = () => { v.kind = $('#gK', m).value; drawBody(); };
+    // 칸을 벗어날 때(change) 다시 그리면 방금 누른 점수 칸이 사라져 입력이 끊겨요. 이름을 쓰는 동안, 바뀐 게 있을 때만 그려요
+    $('#gN', m).oninput = () => {
+      const nm = $('#gN', m).value.trim(); v.name = nm;
+      if (!g && nm) {
+        const q = guess(nm, S.mid);
+        if (!grpSet) { v.grp = q.grp; $('#gG', m).value = q.grp; }
+        if (!kindSet) { v.kind = q.kind; $('#gK', m).value = q.kind; }
+      }
+      if (bodyKey() !== drawn) drawBody();
+    };
+    $('#gG', m).onchange = () => { v.grp = $('#gG', m).value; grpSet = true; };
+    $('#gK', m).onchange = () => { v.kind = $('#gK', m).value; kindSet = true; drawBody(); };
     drawBody();
     const del = $('#gDel', m); if (del) del.onclick = async () => { if (!confirm(`${g.name} 성적을 지울까요?`)) return; try { await D.remove(g.id); S.list = S.list.filter(x => x.id !== g.id); m.remove(); draw(); } catch (e) { toast(e.message); } };
     $('#gGo', m).onclick = async () => {
