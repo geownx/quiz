@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="preconnect" href="https://acpeizbniyvbohkgaazz.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<script src="/tools/theme.js?v=2026122601"></script>
+<script src="/tools/theme.js?v=2026122602"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>학교생활 · 문제지메이커</title>
 <meta name="description" content="우리 학교 급식, 우리 반 시간표, 학사일정과 시험 D-day를 한 화면에서.">
@@ -14,7 +14,7 @@
 <meta property="og:title" content="학교생활 · 문제지메이커">
 <meta property="og:description" content="급식, 시간표, 학사일정과 시험 D-day를 한 화면에서.">
 <meta property="og:url" content="https://quizmaker.pro/tools/school/">
-<meta property="og:image" content="https://quizmaker.pro/og.png?v=2026122601">
+<meta property="og:image" content="https://quizmaker.pro/og.png?v=2026122602">
 <link rel="manifest" href="/tools/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="/tools/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/tools/icons/apple-touch-icon.png">
@@ -22,8 +22,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="공부도구">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/tools/common.css?v=2026122601">
-<link rel="stylesheet" href="/tools/nav.css?v=2026122601">
+<link rel="stylesheet" href="/tools/common.css?v=2026122602">
+<link rel="stylesheet" href="/tools/nav.css?v=2026122602">
 <style>
 .pbar{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px}
 .pbar .pi{width:38px;height:38px;border-radius:12px;background:var(--acc2);display:grid;place-items:center;font-size:19px;flex:0 0 auto}
@@ -210,6 +210,9 @@ body.dark .a-A,body.dark .a-B,body.dark .a-C,body.dark .a-D,body.dark .a-E{filte
 .gcutf{display:flex;gap:6px;flex-wrap:wrap}.gcutf label{display:flex;align-items:center;gap:5px;flex:1 1 90px;min-width:0}.gcutf input{flex:1;min-width:0;text-align:center;padding:9px 4px}.gcutf em{font-style:normal;font-size:13px;color:var(--mute)}
 .gpb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .gmore{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:8px 12px}.gmore summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--ink2)}
+.gachp{display:flex;gap:6px}.gachp button{flex:1 1 0;min-width:0;min-height:42px;padding:0 2px;border:1.5px solid var(--line);background:var(--card);border-radius:11px;font-weight:800;font-size:14.5px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.gachp button:first-child{flex:1.4 1 0}.gachp button.on{border-color:var(--acc);background:var(--acc2);color:var(--acc)}
+.gahs{font-weight:600;font-size:12px;color:var(--mute)}.gachn{margin:6px 0 0;font-size:12.5px}
 .gres{margin-top:14px}
 .grr{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
 .grr>div{background:var(--soft);border-radius:12px;padding:10px;text-align:center}.grr span{display:block;font-size:12px;color:var(--mute);font-weight:700}
@@ -223,13 +226,13 @@ body.dark .a-A,body.dark .a-B,body.dark .a-C,body.dark .a-D,body.dark .a-E{filte
 <body>
 <main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="/tools/nav.js?v=2026122601"></script>
-<script src="/tools/badges.js?v=2026122601"></script>
-<script src="/tools/common.js?v=2026122601"></script>
-<script src="/tools/checklist/data.js?v=2026122601"></script>
-<script src="/tools/school/school.js?v=2026122601"></script>
-<script src="/tools/school/hw.js?v=2026122601"></script>
-<script src="/tools/school/grade.js?v=2026122601"></script>
+<script src="/tools/nav.js?v=2026122602"></script>
+<script src="/tools/badges.js?v=2026122602"></script>
+<script src="/tools/common.js?v=2026122602"></script>
+<script src="/tools/checklist/data.js?v=2026122602"></script>
+<script src="/tools/school/school.js?v=2026122602"></script>
+<script src="/tools/school/hw.js?v=2026122602"></script>
+<script src="/tools/school/grade.js?v=2026122602"></script>
 <script>
 'use strict';
 const { $, $$, esc, toast, modal, SC, CL, LS } = QT;

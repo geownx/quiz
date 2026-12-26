@@ -68,7 +68,9 @@
   function gradeOfRank(g) { if (!g.rank || !g.students) return null; const m = midRank(g), cc = cutCounts(+g.students); const i = cc.findIndex(c => m <= c); return i < 0 ? 5 : i + 1; }
   const gradeFromPct = p => p == null ? null : (CUT.findIndex(c => p <= c) + 1) || 5;
   const finalGrade = g => g.kind !== 'rank' ? null : g.grade ? +g.grade : gradeOfRank(g);
-  const finalAch = g => g.ach || achOf(rawOf(g), g.kind);
+  // 점수가 아직 다 안 들어온 과목은 일부 점수만으로 E가 나오지 않게 비워 둬요
+  const isPartial = g => { const f = fromParts(g.parts); return g.raw == null && f.wDone > 0 && f.wDone < f.wAll - 0.01; };
+  const finalAch = g => g.ach || (isPartial(g) ? null : achOf(rawOf(g), g.kind));
   function avg(list) {
     let s = 0, c = 0; list.forEach(g => { const gr = finalGrade(g); if (gr) { const w = +g.credits || 1; s += gr * w; c += w; } });
     return c ? r2(s / c) : null;
@@ -198,7 +200,7 @@
     const v = g ? JSON.parse(JSON.stringify(g)) : Object.assign({ year: y, term: tm, name: '', parts: [], level: S.mid ? 'mid' : 'high' }, guess('', S.mid), { kind: S.mid ? 'ae' : 'rank', credits: null });
     if (!v.parts || !v.parts.length) v.parts = [{ n: '1차 정기고사', w: 30, s: '', m: 100 }, { n: '2차 정기고사', w: 40, s: '', m: 100 }, { n: '수행평가', w: 30, s: '', m: 100 }];
     v.parts.forEach(p => { if (p.n === '중간고사') p.n = '1차 정기고사'; else if (p.n === '기말고사') p.n = '2차 정기고사'; });
-    let mode = g && (g.rank || g.students || g.grade || g.ach) && !fromParts(g.parts).wDone ? 'card' : (LS.get('qt_gr_mode', 'score'));
+    let mode = g && (g.rank || g.students || g.grade || g.raw != null) && !fromParts(g.parts).wDone ? 'card' : (LS.get('qt_gr_mode', 'score'));
     const m = modal(`<div class="grf"><h3>${g ? '과목 수정' : '과목 추가'} <small>${S.term.replace('-', '학년 ')}학기</small></h3>
       <div class="f2 gnc2"><div><label class="lb">과목</label><input type="text" id="gN" list="gNames" maxlength="40" placeholder="예: 공통수학1" value="${esc(v.name)}"><datalist id="gNames">${(S.mid ? MID : NAMES).map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
         ${S.mid ? '' : `<div><label class="lb">학점</label><input type="number" id="gC" inputmode="decimal" step="0.5" min="0" max="10" placeholder="예: 4" value="${v.credits ?? ''}"></div>`}</div>
@@ -206,6 +208,8 @@
         <div><label class="lb">평가 방식</label><select id="gK">${Object.entries(KIND).filter(([k]) => !S.mid || k !== 'rank').map(([k, l]) => `<option value="${k}" ${k === v.kind ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
       <div class="gmode"><button data-m="score" class="${mode === 'score' ? 'on' : ''}">📝 점수로 계산</button><button data-m="card" class="${mode === 'card' ? 'on' : ''}">📄 성적표 보고 입력</button></div>
       <div id="gBody"></div>
+      <label class="lb">성취도 <small class="gahs">학교 기준과 다르면 직접 골라요</small></label>
+      <div class="gachp" id="gAchP" role="group" aria-label="성취도"></div><p class="sub gachn" id="gAchN"></p>
       <div class="gres" id="gRes"></div>
       <div class="mbtns">${g ? '<button class="btn danger" id="gDel">삭제</button>' : ''}<button class="btn" data-close>취소</button><button class="btn acc" id="gGo">저장</button></div></div>`);
     m.classList.add('grm');
@@ -233,13 +237,19 @@
         };
       } else {
         body.innerHTML = `<p class="sub">성적표(나이스 · 가정통신문)에 적힌 값을 그대로 넣어요. 아는 칸만 채워도 돼요.</p>
-          <div class="f3"><div><label class="lb">원점수</label><input type="number" id="gRaw" inputmode="decimal" value="${v.raw ?? ''}"></div><div><label class="lb">과목 평균</label><input type="number" id="gAvg" inputmode="decimal" value="${v.avg ?? ''}"></div>
-            <div><label class="lb">성취도</label><select id="gAch"><option value="">자동</option>${(v.kind === 'abc' ? ['A', 'B', 'C'] : v.kind === 'p' ? ['P'] : ['A', 'B', 'C', 'D', 'E', 'I']).map(x => `<option ${x === v.ach ? 'selected' : ''}>${x}</option>`).join('')}</select></div></div>
+          <div class="f2"><div><label class="lb">원점수</label><input type="number" id="gRaw" inputmode="decimal" value="${v.raw ?? ''}"></div><div><label class="lb">과목 평균</label><input type="number" id="gAvg" inputmode="decimal" value="${v.avg ?? ''}"></div></div>
           ${v.kind === 'rank' ? rankInputs(true) : ''}`;
         const bind = (id, k) => { const el = $(id, body); if (el) el.oninput = el.onchange = () => { v[k] = el.tagName === 'SELECT' ? (el.value || null) : num(el.value); calc(); }; };
-        bind('#gRaw', 'raw'); bind('#gAvg', 'avg'); bind('#gAch', 'ach');
+        bind('#gRaw', 'raw'); bind('#gAvg', 'avg');
       }
-      bindRank(); calc();
+      drawAch(); bindRank(); calc();
+    }
+    /* 성취도: 자동(점수로 계산) 또는 학생이 직접 고르기 — 학교마다 나누는 점수가 달라서 */
+    function drawAch() {
+      const L = v.kind === 'abc' ? ['A', 'B', 'C'] : v.kind === 'p' ? ['P'] : ['A', 'B', 'C', 'D', 'E'].concat(S.mid || (cutOf().noI && v.ach !== 'I') ? [] : ['I']);
+      if (v.ach && !L.includes(v.ach)) v.ach = null;
+      $('#gAchP', m).innerHTML = [''].concat(L).map(x => `<button type="button" data-a="${x}">${x || '자동'}</button>`).join('');
+      $$('#gAchP button', m).forEach(b => b.onclick = () => { v.ach = b.dataset.a || null; calc(); });
     }
     function rankInputs(withGrade) {
       return `<div class="f3"><div><label class="lb">석차</label><input type="number" id="gRk" inputmode="numeric" value="${v.rank ?? ''}"></div><div><label class="lb">동석차 인원</label><input type="number" id="gTi" inputmode="numeric" placeholder="-" value="${v.ties ?? ''}"></div><div><label class="lb">수강자 수</label><input type="number" id="gSt" inputmode="numeric" value="${v.students ?? ''}"></div></div>
@@ -252,7 +262,7 @@
     function calc() {
       const f = fromParts(v.parts), useParts = mode === 'score' && f.wDone;
       const raw = useParts ? (f.wDone >= f.wAll - 0.01 ? r2(f.raw) : null) : v.raw;
-      const ach = (mode === 'card' && v.ach) || achOf(raw, v.kind), pc = pctOf(v), gr = v.kind === 'rank' ? ((mode === 'card' && v.grade) || gradeOfRank(v)) : null;
+      const auto = achOf(raw, v.kind), ach = v.ach || auto, pc = pctOf(v), gr = v.kind === 'rank' ? ((mode === 'card' && v.grade) || gradeOfRank(v)) : null;
       let html = '<div class="grr">';
       html += `<div><span>원점수</span><b>${raw != null ? r1(raw) : useParts ? `${r1(f.got)}<small> / ${f.wDone}%</small>` : '-'}</b></div>`;
       html += `<div><span>성취도</span><b class="a-${ach || ''}">${ach || '-'}</b></div>`;
@@ -265,10 +275,12 @@
       if (mode === 'score' && f.wAll) {
         const left = v.parts.filter(p => (p.s === '' || p.s == null) && +p.w), wl = left.reduce((a, p) => a + (+p.w || 0), 0);
         if (left.length && wl) {
-          const scale = f.wAll > 100 ? 100 / f.wAll : 1, cuts = v.kind === 'abc' ? [['A', 80], ['B', 60]] : [['A', 90], ['B', 80], ['C', 70], ['D', 60]];
+          const scale = f.wAll > 100 ? 100 / f.wAll : 1, co = cutOf(), cuts = v.kind === 'abc' ? co.abc.map((x, i) => ['AB'[i], x]) : co.ae.slice(0, 4).map((x, i) => ['ABCD'[i], x]);
           html += `<div class="gtg"><b>🎯 남은 ${left.map(p => esc(p.n)).join(' · ')}에서 필요한 점수</b>${cuts.map(([k, c]) => { const need = (c / scale - f.got) / wl * 100; return `<div><span class="gach a-${k}">${k}</span>${need <= 0 ? '이미 확보! 🎉' : need > 100 ? '<span class="sub">남은 점수로는 어려워요</span>' : `평균 <b>${Math.ceil(need)}점</b> 이상 (100점 만점 기준)`}</div>`; }).join('')}</div>`;
         }
       }
+      $$('#gAchP button', m).forEach(b => { const on = b.dataset.a === (v.ach || ''); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      $('#gAchN', m).textContent = v.ach ? (auto && auto !== v.ach ? `직접 고른 성취도예요. 지금 기준으로 계산하면 ${auto}예요.` : '직접 고른 성취도예요.') : v.kind === 'p' ? '' : auto ? `점수로 계산하면 ${auto}예요.` : '점수를 넣으면 자동으로 나와요.';
       $('#gRes', m).innerHTML = html;
       v._raw = raw;
     }
@@ -293,7 +305,7 @@
       const row = { year: v.year, term: v.term, level: v.level || (S.mid ? 'mid' : 'high'), name, grp: $('#gG', m).value, kind: $('#gK', m).value, credits: c ? num(c.value) : null,
         parts: mode === 'score' ? v.parts.filter(p => p.n || p.s !== '') : (g ? g.parts : []),
         raw: mode === 'score' ? (v._raw ?? null) : num(v.raw), avg: num(v.avg), students: num(v.students), rank: num(v.rank), ties: num(v.ties),
-        grade: mode === 'card' ? num(v.grade) : null, ach: mode === 'card' ? (v.ach || null) : null };
+        grade: mode === 'card' ? num(v.grade) : null, ach: v.ach || null };
       const btn = $('#gGo', m); btn.disabled = true;
       try { const rec = await D.save(g && g.id, row); const i = S.list.findIndex(x => x.id === rec.id); if (i >= 0) S.list[i] = rec; else S.list.push(rec); m.remove(); toast('저장했어요'); draw(); }
       catch (e) { toast(e.message); btn.disabled = false; }
