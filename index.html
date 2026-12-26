@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="preconnect" href="https://acpeizbniyvbohkgaazz.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<script src="/tools/theme.js?v=2026122601"></script>
+<script src="/tools/theme.js?v=2026122602"></script>
 <!-- ▼ 검색엔진 확인 태그: 구글 · 네이버에서 받은 <meta ...> 줄을 바로 아래에 붙여 넣으세요 ▼ -->
 
 <!-- ▲ 검색엔진 확인 태그 끝 ▲ -->
@@ -17,13 +17,13 @@
 <meta property="og:title" content="문제지메이커 · 공부한 자료를 올리면 시험지가 나와요">
 <meta property="og:description" content="사진·PDF를 올리면 문제지, 풀기·채점, 오답 노트, 플래시카드, 요약 노트, 마인드맵까지.">
 <meta property="og:url" content="https://quizmaker.pro/">
-<meta property="og:image" content="https://quizmaker.pro/og.png?v=2026122601">
+<meta property="og:image" content="https://quizmaker.pro/og.png?v=2026122602">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="문제지메이커 — 공부한 자료를 올리면 시험지가 나와요">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://quizmaker.pro/og.png?v=2026122601">
+<meta name="twitter:image" content="https://quizmaker.pro/og.png?v=2026122602">
 <meta name="apple-mobile-web-app-title" content="문제지메이커">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -37,7 +37,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<link rel="stylesheet" href="/tools/nav.css?v=2026122601">
+<link rel="stylesheet" href="/tools/nav.css?v=2026122602">
 <style>
 :root{
   --ink:#1f2a44; --ink2:#46506a; --mute:#7a8296; --line:#e3e1db; --bg:#f6f4ef; --card:#fff; --soft:#f1efea; --soft2:#ebe8e1; --sel:#eef0f5; --okbg:#eef6f1; --line2:#cfcac0;
@@ -1111,8 +1111,8 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="navbar" id="navbar" style="display:none"><div class="in" id="navin"></div></div>
 <div id="pageRender"></div>
 <div id="printRoot"></div>
-<script src="/tools/nav.js?v=2026122601"></script>
-<script src="/tools/badges.js?v=2026122601"></script>
+<script src="/tools/nav.js?v=2026122602"></script>
+<script src="/tools/badges.js?v=2026122602"></script>
 <script>
 'use strict';
 /* ★★★★★ 설치할 때 이 두 줄만 바꾸세요 (설치 안내서 참고) ★★★★★ */
@@ -3405,7 +3405,7 @@ function viewAdmin(tab, sub) {
   if (tab) AD.tab = tab;
   AD.sub = AD.tab === 'logs' ? (sub || null) : null;
   APP().innerHTML = `<div class="wrap">
-    <div class="adm-head"><div><span class="k">ADMIN</span><h2>관리자</h2><p class="sub">통계, 회원 · 코인 · 정액제, 학습 기록, 활동 기록, 공지, 운영 설정을 관리해요. <span class="adv">화면 버전 12.26-1</span></p></div></div>
+    <div class="adm-head"><div><span class="k">ADMIN</span><h2>관리자</h2><p class="sub">통계, 회원 · 코인 · 정액제, 학습 기록, 활동 기록, 공지, 운영 설정을 관리해요. <span class="adv">화면 버전 12.26-2</span></p></div></div>
     <div class="seg tabs" id="adTabs">${[['stats', '통계'], ['users', `회원 ${ME.pending ? `<i class="cnt">${ME.pending}</i>` : ''}`], ['reports', `오류 신고 ${ME.reports ? `<i class="cnt">${ME.reports}</i>` : ''}`], ['items', '학습 기록'], ['logs', '활동 기록'], ['notices', '공지'], ['settings', '설정']].map(([k, l]) => `<button data-t="${k}" class="${AD.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <div id="adBody" style="margin-top:16px">${SK('list', 3)}</div></div>`;
   $$('#adTabs button').forEach(b => b.onclick = () => go('#/admin/' + b.dataset.t));
